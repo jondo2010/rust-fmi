@@ -916,25 +916,14 @@ where
         let sizes_slice = unsafe { crate::fmi3::ffi_util::raw_slice_mut(value_sizes, n_values) };
         let values_slice = unsafe { crate::fmi3::ffi_util::raw_slice_mut(values, n_values) };
 
-        // Create temporary buffers for binary data
-        let mut temp_buffers: Vec<&mut [u8]> = Vec::with_capacity(n_values);
-        for i in 0..n_values {
-            if values_slice[i].is_null() || sizes_slice[i] == 0 {
-                temp_buffers.push(&mut []);
-            } else {
-                let buffer = unsafe {
-                    crate::fmi3::ffi_util::raw_slice_mut(values_slice[i], sizes_slice[i])
-                };
-                temp_buffers.push(buffer);
-            }
-        }
-
-        match dispatch_by_instance_type!(instance, Self, get_binary, value_refs, &mut temp_buffers)
-        {
-            Ok(actual_sizes) => {
-                // Update the actual sizes
-                for (i, &size) in actual_sizes.iter().enumerate() {
-                    sizes_slice[i] = size;
+        // FMI 3.0: the FMU fills `values[i]` with pointers to its own memory (valid until the
+        // next call into the FMU) and `valueSizes[i]` with their lengths. The importer does not
+        // supply destination buffers.
+        match dispatch_by_instance_type!(instance, Self, get_binary_owned, value_refs) {
+            Ok(owned) => {
+                for (i, (ptr, len)) in owned.into_iter().enumerate().take(n_values) {
+                    values_slice[i] = ptr as *mut binding::fmi3Byte;
+                    sizes_slice[i] = len;
                 }
                 binding::fmi3Status_fmi3OK
             }
