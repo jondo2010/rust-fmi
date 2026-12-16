@@ -10,7 +10,7 @@ mod tests;
 #[cfg_attr(docsrs, doc(cfg(feature = "fmi-export")))]
 use fmi_export::{
     FmuModel,
-    fmi3::{Binary, Clock},
+    fmi3::{AppendBinary, Binary, Clock},
 };
 
 /// MIME type for FMI-LS-BUS CAN payloads.
@@ -39,7 +39,9 @@ pub struct CanBus {
         mime_type = "application/org.fmi-standard.fmi-ls-bus.can; version=\"1.0.0-beta.1\"",
         start = b""
     )]
-    pub rx_data: Binary,
+    /// Appends on every `fmi3SetBinary`: importers may deliver one operation per call within an
+    /// event. Cleared by `clear_rx` / `clear_after_event` once processed.
+    pub rx_data: AppendBinary,
 
     #[variable(
         name = "Tx_Data",

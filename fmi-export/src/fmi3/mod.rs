@@ -30,7 +30,7 @@ pub use traits::{
     Fmi3ScheduledExecution, Model, ModelGetSet, ModelGetSetStates, ModelLoggingCategory,
     ModelMetadata, TerminalProvider, UserModel,
 };
-pub use types::{Binary, Clock, InitializeFromStart};
+pub use types::{AppendBinary, Binary, Clock, InitializeFromStart};
 pub use variable_builder::{FmiVariableBuilder, VariableBuilder};
 
 /// Specifies how Co-Simulation is implemented for a model
