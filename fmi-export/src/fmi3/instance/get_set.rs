@@ -1,5 +1,6 @@
 use fmi::fmi3::{Fmi3Error, Fmi3Res, GetSet, binding};
 
+use super::ModelInstance;
 use crate::fmi3::{
     Model, UserModel,
     traits::{Context, ModelGetSet},
@@ -232,5 +233,55 @@ where
             self.model.set_clock(*vr - 1, value, &self.context)?;
         }
         Ok(Fmi3Res::OK)
+    }
+}
+
+impl<M, C> ModelInstance<M, C>
+where
+    M: Model + UserModel + ModelGetSet<M>,
+    C: Context<M>,
+{
+    /// fmi3GetBinary semantics: the FMU owns the bytes and hands out pointers to them.
+    ///
+    /// Each value is copied into an instance-owned buffer that stays valid until the next
+    /// fmi3GetBinary call. Only scalar Binary variables (one value per value reference) are handled.
+    pub fn get_binary_owned(
+        &mut self,
+        vrs: &[binding::fmi3ValueReference],
+    ) -> Result<Vec<(*const u8, usize)>, Fmi3Error> {
+        if self.is_dirty_values {
+            self.model.calculate_values(&self.context)?;
+            self.is_dirty_values = false;
+        }
+        const MAX_BINARY_SIZE: usize = 1 << 26;
+        let mut scratch = Vec::with_capacity(vrs.len());
+        for vr in vrs {
+            if *vr == 0 {
+                // 'time' VR is not a Binary
+                return Err(Fmi3Error::Error);
+            }
+            let mut cap = 1024usize;
+            loop {
+                let mut buf = vec![0u8; cap];
+                let n = {
+                    let mut slots: [&mut [u8]; 1] = [&mut buf[..]];
+                    let sizes = self.model.get_binary(*vr - 1, &mut slots, &self.context)?;
+                    sizes.first().copied().unwrap_or(0)
+                };
+                // `get_binary` copies min(len, cap) bytes; a full buffer may mean truncation.
+                if n < cap || cap >= MAX_BINARY_SIZE {
+                    buf.truncate(n);
+                    scratch.push(buf);
+                    break;
+                }
+                cap *= 4;
+            }
+        }
+        self.binary_scratch = scratch;
+        Ok(self
+            .binary_scratch
+            .iter()
+            .map(|b| (b.as_ptr(), b.len()))
+            .collect())
     }
 }

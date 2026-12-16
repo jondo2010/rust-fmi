@@ -178,7 +178,8 @@ impl ToTokens for TerminalProviderImpl<'_> {
                             let variable_name = format!("{}{}", #prefix_binding, #variable_name_lit);
                             terminal_member_variables.push(::fmi::schema::fmi3::TerminalMemberVariable {
                                 variable_name: variable_name.clone(),
-                                member_name: Some(variable_name),
+                                // memberName is the terminal-local name (e.g. "Rx_Data"), without the child prefix
+                                member_name: Some(#variable_name_lit.to_string()),
                                 variable_kind: "signal".to_string(),
                                 ..Default::default()
                             });
