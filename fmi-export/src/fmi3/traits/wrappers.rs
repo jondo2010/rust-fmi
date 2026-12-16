@@ -363,6 +363,7 @@ where
         };
 
         let early_return_allowed = _early_return_allowed.into();
+        let event_mode_used: bool = _event_mode_used.into();
         let context = BasicContext::new(
             logging_on,
             log_message,
@@ -377,8 +378,9 @@ where
             context,
             fmi::InterfaceType::CoSimulation,
         ) {
-            Ok(instance) => ::std::boxed::Box::into_raw(::std::boxed::Box::new(instance))
-                as binding::fmi3Instance,
+            Ok(instance) => ::std::boxed::Box::into_raw(::std::boxed::Box::new(
+                instance.with_event_mode_used(event_mode_used),
+            )) as binding::fmi3Instance,
             Err(_) => {
                 eprintln!("Failed to instantiate FMU: invalid instantiation token");
                 ::std::ptr::null_mut()

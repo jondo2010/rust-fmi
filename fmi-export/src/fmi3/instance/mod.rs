@@ -35,6 +35,8 @@ where
     is_dirty_values: bool,
     /// The user-defined model
     model: M,
+    /// Co-Simulation: whether the importer asked for Event Mode (fmi3InstantiateCoSimulation eventModeUsed)
+    event_mode_used: bool,
 }
 
 impl<M, C> ModelInstance<M, C>
@@ -65,12 +67,19 @@ where
             instance_type,
             is_dirty_values: true,
             model: M::default(),
+            event_mode_used: false,
         };
 
         // Set start values for the model
         instance.model.set_start_values();
 
         Ok(instance)
+    }
+
+    /// Record whether the importer will use Event Mode (Co-Simulation only).
+    pub fn with_event_mode_used(mut self, event_mode_used: bool) -> Self {
+        self.event_mode_used = event_mode_used;
+        self
     }
 
     pub fn instance_name(&self) -> &str {

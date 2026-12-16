@@ -149,7 +149,7 @@ pub fn create_model_description(
             .then(|| schema::Fmi3CoSimulation {
                 model_identifier: model_identifier.to_string(),
                 can_handle_variable_communication_step_size: Some(true),
-                has_event_mode: Some(false),
+                has_event_mode: Some(true),
                 ..Default::default()
             }),
         scheduled_execution: model_data.supports_scheduled_execution.then(|| {
