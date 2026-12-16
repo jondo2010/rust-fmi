@@ -122,8 +122,8 @@ macro_rules! wrapper_getset_functions {
                     return ::fmi::fmi3::binding::fmi3Status_fmi3Error;
                 }
 
-                let value_refs = unsafe { std::slice::from_raw_parts(value_references, n_value_references) };
-                let values = unsafe { std::slice::from_raw_parts_mut(values, n_values) };
+                let value_refs = unsafe { $crate::fmi3::ffi_util::raw_slice(value_references, n_value_references) };
+                let values = unsafe { $crate::fmi3::ffi_util::raw_slice_mut(values, n_values) };
 
                 match $crate::dispatch_by_instance_type!(instance, Self, $get_method, value_refs, values) {
                     Ok(res) => {
@@ -148,8 +148,8 @@ macro_rules! wrapper_getset_functions {
                     return binding::fmi3Status_fmi3Error;
                 }
 
-                let value_refs = unsafe { std::slice::from_raw_parts(value_references, n_value_references) };
-                let values = unsafe { std::slice::from_raw_parts(values, n_values) };
+                let value_refs = unsafe { $crate::fmi3::ffi_util::raw_slice(value_references, n_value_references) };
+                let values = unsafe { $crate::fmi3::ffi_util::raw_slice(values, n_values) };
 
                 match $crate::dispatch_by_instance_type!(instance, Self, $set_method, value_refs, values) {
                     Ok(res) => {
@@ -179,7 +179,7 @@ where
         n_categories: usize,
         categories: *const binding::fmi3String,
     ) -> binding::fmi3Status {
-        let categories = unsafe { std::slice::from_raw_parts(categories, n_categories) }
+        let categories = unsafe { crate::fmi3::ffi_util::raw_slice(categories, n_categories) }
             .iter()
             .filter_map(|cat| unsafe { std::ffi::CStr::from_ptr(*cat) }.to_str().ok())
             .collect::<::std::vec::Vec<_>>();
@@ -836,7 +836,7 @@ where
         }
 
         let value_refs =
-            unsafe { ::std::slice::from_raw_parts(value_references, n_value_references) };
+            unsafe { crate::fmi3::ffi_util::raw_slice(value_references, n_value_references) };
 
         // Create temporary buffer for CString results
         let mut temp_strings = vec![::std::ffi::CString::default(); n_values];
@@ -845,7 +845,8 @@ where
         {
             Ok(_) => {
                 // Copy C string pointers to output array
-                let values_slice = unsafe { ::std::slice::from_raw_parts_mut(values, n_values) };
+                let values_slice =
+                    unsafe { crate::fmi3::ffi_util::raw_slice_mut(values, n_values) };
                 for (i, cstring) in temp_strings.iter().enumerate() {
                     values_slice[i] = cstring.as_ptr();
                 }
@@ -872,8 +873,8 @@ where
         }
 
         let value_refs =
-            unsafe { ::std::slice::from_raw_parts(value_references, n_value_references) };
-        let string_ptrs = unsafe { ::std::slice::from_raw_parts(values, n_values) };
+            unsafe { crate::fmi3::ffi_util::raw_slice(value_references, n_value_references) };
+        let string_ptrs = unsafe { crate::fmi3::ffi_util::raw_slice(values, n_values) };
 
         // Convert C strings to CString objects
         let mut temp_strings = Vec::with_capacity(n_values);
@@ -911,9 +912,9 @@ where
         }
 
         let value_refs =
-            unsafe { ::std::slice::from_raw_parts(value_references, n_value_references) };
-        let sizes_slice = unsafe { ::std::slice::from_raw_parts_mut(value_sizes, n_values) };
-        let values_slice = unsafe { ::std::slice::from_raw_parts_mut(values, n_values) };
+            unsafe { crate::fmi3::ffi_util::raw_slice(value_references, n_value_references) };
+        let sizes_slice = unsafe { crate::fmi3::ffi_util::raw_slice_mut(value_sizes, n_values) };
+        let values_slice = unsafe { crate::fmi3::ffi_util::raw_slice_mut(values, n_values) };
 
         // Create temporary buffers for binary data
         let mut temp_buffers: Vec<&mut [u8]> = Vec::with_capacity(n_values);
@@ -921,8 +922,9 @@ where
             if values_slice[i].is_null() || sizes_slice[i] == 0 {
                 temp_buffers.push(&mut []);
             } else {
-                let buffer =
-                    unsafe { ::std::slice::from_raw_parts_mut(values_slice[i], sizes_slice[i]) };
+                let buffer = unsafe {
+                    crate::fmi3::ffi_util::raw_slice_mut(values_slice[i], sizes_slice[i])
+                };
                 temp_buffers.push(buffer);
             }
         }
@@ -958,9 +960,9 @@ where
         }
 
         let value_refs =
-            unsafe { ::std::slice::from_raw_parts(value_references, n_value_references) };
-        let sizes_slice = unsafe { ::std::slice::from_raw_parts(value_sizes, n_values) };
-        let values_slice = unsafe { ::std::slice::from_raw_parts(values, n_values) };
+            unsafe { crate::fmi3::ffi_util::raw_slice(value_references, n_value_references) };
+        let sizes_slice = unsafe { crate::fmi3::ffi_util::raw_slice(value_sizes, n_values) };
+        let values_slice = unsafe { crate::fmi3::ffi_util::raw_slice(values, n_values) };
 
         // Create temporary slices for binary data
         let mut temp_buffers: Vec<&[u8]> = Vec::with_capacity(n_values);
@@ -969,7 +971,7 @@ where
                 temp_buffers.push(&[]);
             } else {
                 let buffer =
-                    unsafe { ::std::slice::from_raw_parts(values_slice[i], sizes_slice[i]) };
+                    unsafe { crate::fmi3::ffi_util::raw_slice(values_slice[i], sizes_slice[i]) };
                 temp_buffers.push(buffer);
             }
         }
@@ -989,8 +991,9 @@ where
         values: *mut binding::fmi3Clock,
     ) -> binding::fmi3Status {
         let value_refs =
-            unsafe { ::std::slice::from_raw_parts(value_references, n_value_references) };
-        let values_slice = unsafe { ::std::slice::from_raw_parts_mut(values, n_value_references) };
+            unsafe { crate::fmi3::ffi_util::raw_slice(value_references, n_value_references) };
+        let values_slice =
+            unsafe { crate::fmi3::ffi_util::raw_slice_mut(values, n_value_references) };
         match dispatch_by_instance_type!(instance, Self, get_clock, value_refs, values_slice) {
             Ok(res) => {
                 let status: Fmi3Status = res.into();
@@ -1008,8 +1011,8 @@ where
         values: *const binding::fmi3Clock,
     ) -> binding::fmi3Status {
         let value_refs =
-            unsafe { ::std::slice::from_raw_parts(value_references, n_value_references) };
-        let values_slice = unsafe { ::std::slice::from_raw_parts(values, n_value_references) };
+            unsafe { crate::fmi3::ffi_util::raw_slice(value_references, n_value_references) };
+        let values_slice = unsafe { crate::fmi3::ffi_util::raw_slice(values, n_value_references) };
         match dispatch_by_instance_type!(instance, Self, set_clock, value_refs, values_slice) {
             Ok(res) => {
                 let status: Fmi3Status = res.into();
@@ -1166,7 +1169,7 @@ where
         n_continuous_states: usize,
     ) -> binding::fmi3Status {
         let states =
-            unsafe { ::std::slice::from_raw_parts(continuous_states, n_continuous_states) };
+            unsafe { crate::fmi3::ffi_util::raw_slice(continuous_states, n_continuous_states) };
         match dispatch_by_instance_type!(instance, Self, set_continuous_states, states) {
             Ok(res) => {
                 let status: Fmi3Status = res.into();
@@ -1182,7 +1185,8 @@ where
         derivatives: *mut binding::fmi3Float64,
         n_continuous_states: usize,
     ) -> binding::fmi3Status {
-        let derivs = unsafe { ::std::slice::from_raw_parts_mut(derivatives, n_continuous_states) };
+        let derivs =
+            unsafe { crate::fmi3::ffi_util::raw_slice_mut(derivatives, n_continuous_states) };
         match dispatch_by_instance_type!(instance, Self, get_continuous_state_derivatives, derivs) {
             Ok(res) => {
                 let status: Fmi3Status = res.into();
@@ -1199,7 +1203,7 @@ where
         n_event_indicators: usize,
     ) -> binding::fmi3Status {
         let indicators =
-            unsafe { ::std::slice::from_raw_parts_mut(event_indicators, n_event_indicators) };
+            unsafe { crate::fmi3::ffi_util::raw_slice_mut(event_indicators, n_event_indicators) };
         match dispatch_by_instance_type!(instance, Self, get_event_indicators, indicators) {
             Ok(_) => binding::fmi3Status_fmi3OK,
             Err(_) => binding::fmi3Status_fmi3Error,
@@ -1213,7 +1217,7 @@ where
         n_continuous_states: usize,
     ) -> binding::fmi3Status {
         let states =
-            unsafe { ::std::slice::from_raw_parts_mut(continuous_states, n_continuous_states) };
+            unsafe { crate::fmi3::ffi_util::raw_slice_mut(continuous_states, n_continuous_states) };
         match dispatch_by_instance_type!(instance, Self, get_continuous_states, states) {
             Ok(res) => {
                 let status: Fmi3Status = res.into();
@@ -1229,7 +1233,8 @@ where
         nominals: *mut binding::fmi3Float64,
         n_continuous_states: usize,
     ) -> binding::fmi3Status {
-        let nominals = unsafe { ::std::slice::from_raw_parts_mut(nominals, n_continuous_states) };
+        let nominals =
+            unsafe { crate::fmi3::ffi_util::raw_slice_mut(nominals, n_continuous_states) };
         match dispatch_by_instance_type!(
             instance,
             Self,
@@ -1303,9 +1308,9 @@ where
         n_values: usize,
     ) -> binding::fmi3Status {
         let value_refs =
-            unsafe { ::std::slice::from_raw_parts(value_references, n_value_references) };
-        let orders_slice = unsafe { ::std::slice::from_raw_parts(orders, n_value_references) };
-        let values_slice = unsafe { ::std::slice::from_raw_parts_mut(values, n_values) };
+            unsafe { crate::fmi3::ffi_util::raw_slice(value_references, n_value_references) };
+        let orders_slice = unsafe { crate::fmi3::ffi_util::raw_slice(orders, n_value_references) };
+        let values_slice = unsafe { crate::fmi3::ffi_util::raw_slice_mut(values, n_values) };
         match dispatch_by_instance_type!(
             instance,
             Self,

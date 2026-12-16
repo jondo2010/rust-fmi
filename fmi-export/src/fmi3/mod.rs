@@ -14,6 +14,8 @@
 #[cfg_attr(coverage_nightly, coverage(off))]
 mod export;
 
+#[doc(hidden)]
+pub mod ffi_util;
 mod instance;
 mod traits;
 mod types;
