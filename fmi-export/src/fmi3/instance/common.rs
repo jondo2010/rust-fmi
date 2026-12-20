@@ -90,9 +90,7 @@ where
                 self.state = ModelState::EventMode;
             }
             InterfaceType::CoSimulation => {
-                //TODO support event mode switch
-                let event_mode_used = false;
-                if event_mode_used {
+                if self.event_mode_used {
                     self.state = ModelState::EventMode;
                 } else {
                     self.state = ModelState::StepMode;
@@ -156,25 +154,21 @@ where
                 self.state = ModelState::Instantiated;
             }
 
-            ModelState::ReconfigurationMode => {
-                match self.instance_type {
-                    InterfaceType::ModelExchange => {
+            ModelState::ReconfigurationMode => match self.instance_type {
+                InterfaceType::ModelExchange => {
+                    self.state = ModelState::EventMode;
+                }
+                InterfaceType::CoSimulation => {
+                    if self.event_mode_used {
                         self.state = ModelState::EventMode;
-                    }
-                    InterfaceType::CoSimulation => {
-                        //TODO support event mode switch
-                        let event_mode_used = false;
-                        if event_mode_used {
-                            self.state = ModelState::EventMode;
-                        } else {
-                            self.state = ModelState::StepMode;
-                        }
-                    }
-                    InterfaceType::ScheduledExecution => {
-                        self.state = ModelState::ClockActivationMode;
+                    } else {
+                        self.state = ModelState::StepMode;
                     }
                 }
-            }
+                InterfaceType::ScheduledExecution => {
+                    self.state = ModelState::ClockActivationMode;
+                }
+            },
 
             _ => {
                 self.context.log(

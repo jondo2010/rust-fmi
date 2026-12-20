@@ -563,52 +563,68 @@ impl FmiVariableBuilder for Binary {
     type Start = StartValue<Vec<u8>>;
 
     fn finish(builder: VariableBuilder<Self>) -> Self::Var {
-        let start_values = builder.start.map(|start| {
-            let vec_values: Vec<Vec<u8>> = start.into();
-            vec_values
-                .into_iter()
-                .map(|bytes| {
-                    // Simple hex encoding since base64 is not available
-                    bytes
-                        .iter()
-                        .map(|b| format!("{:02x}", b))
-                        .collect::<String>()
-                })
-                .collect()
-        });
-
-        let mut var = schema::FmiBinary::new(
-            builder.name,
-            builder.value_reference,
-            builder.description,
-            builder.causality.unwrap_or(schema::Causality::Local),
-            builder.variability.unwrap_or(schema::Variability::Discrete),
-            start_values,
-            builder.initial,
-        );
-
-        // Set max_size if provided
-        if let Some(max_size) = builder.max_size {
-            var.max_size = Some(max_size as u32);
-        }
-
-        // Set mime_type if provided
-        if let Some(mime_type) = builder.mime_type {
-            var.mime_type = Some(mime_type);
-        }
-
-        // Set clocks if provided
-        if let Some(clocks) = builder.clocks {
-            var.clocks = Some(fmi::schema::utils::AttrList(clocks));
-        }
-
-        // Apply dimensions if any
-        if !builder.dimensions.is_empty() {
-            var.dimensions = builder.dimensions;
-        }
-
-        var
+        finish_binary(builder)
     }
+}
+
+impl FmiVariableBuilder for crate::fmi3::types::AppendBinary {
+    type Var = schema::FmiBinary;
+    type Start = StartValue<Vec<u8>>;
+
+    fn finish(builder: VariableBuilder<Self>) -> Self::Var {
+        finish_binary(builder)
+    }
+}
+
+fn finish_binary<T>(builder: VariableBuilder<T>) -> schema::FmiBinary
+where
+    T: FmiVariableBuilder<Start = StartValue<Vec<u8>>>,
+{
+    let start_values = builder.start.map(|start| {
+        let vec_values: Vec<Vec<u8>> = start.into();
+        vec_values
+            .into_iter()
+            .map(|bytes| {
+                // Simple hex encoding since base64 is not available
+                bytes
+                    .iter()
+                    .map(|b| format!("{:02x}", b))
+                    .collect::<String>()
+            })
+            .collect()
+    });
+
+    let mut var = schema::FmiBinary::new(
+        builder.name,
+        builder.value_reference,
+        builder.description,
+        builder.causality.unwrap_or(schema::Causality::Local),
+        builder.variability.unwrap_or(schema::Variability::Discrete),
+        start_values,
+        builder.initial,
+    );
+
+    // Set max_size if provided
+    if let Some(max_size) = builder.max_size {
+        var.max_size = Some(max_size as u32);
+    }
+
+    // Set mime_type if provided
+    if let Some(mime_type) = builder.mime_type {
+        var.mime_type = Some(mime_type);
+    }
+
+    // Set clocks if provided
+    if let Some(clocks) = builder.clocks {
+        var.clocks = Some(fmi::schema::utils::AttrList(clocks));
+    }
+
+    // Apply dimensions if any
+    if !builder.dimensions.is_empty() {
+        var.dimensions = builder.dimensions;
+    }
+
+    var
 }
 
 #[cfg(test)]

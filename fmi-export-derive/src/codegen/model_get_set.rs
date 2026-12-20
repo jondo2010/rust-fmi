@@ -31,7 +31,7 @@ fn is_binary_type(ty: &syn::Type) -> bool {
             .path
             .segments
             .last()
-            .map(|segment| segment.ident == "Binary")
+            .map(|segment| segment.ident == "Binary" || segment.ident == "AppendBinary")
             .unwrap_or(false),
         _ => false,
     }

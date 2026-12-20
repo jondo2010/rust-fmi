@@ -35,6 +35,11 @@ where
     is_dirty_values: bool,
     /// The user-defined model
     model: M,
+    /// Co-Simulation: whether the importer asked for Event Mode (fmi3InstantiateCoSimulation eventModeUsed)
+    event_mode_used: bool,
+    /// Owned copies of Binary values returned by fmi3GetBinary. FMI 3.0 lets the FMU return
+    /// pointers to its own memory, valid until the next call into the FMU.
+    binary_scratch: Vec<Vec<u8>>,
 }
 
 impl<M, C> ModelInstance<M, C>
@@ -65,12 +70,20 @@ where
             instance_type,
             is_dirty_values: true,
             model: M::default(),
+            event_mode_used: false,
+            binary_scratch: Vec::new(),
         };
 
         // Set start values for the model
         instance.model.set_start_values();
 
         Ok(instance)
+    }
+
+    /// Record whether the importer will use Event Mode (Co-Simulation only).
+    pub fn with_event_mode_used(mut self, event_mode_used: bool) -> Self {
+        self.event_mode_used = event_mode_used;
+        self
     }
 
     pub fn instance_name(&self) -> &str {

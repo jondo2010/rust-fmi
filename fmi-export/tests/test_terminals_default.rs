@@ -73,7 +73,7 @@ fn terminals_include_all_variables_and_children() {
         child_terminal.terminal_member_variables[0]
             .member_name
             .as_deref(),
-        Some("Child.y")
+        Some("y")
     );
 
     let child_terminal_provider = <Child as TerminalProvider>::terminal("ignored", Some("Child."));
