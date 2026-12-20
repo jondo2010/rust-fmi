@@ -1,4 +1,4 @@
-# fmi
+# fmi — An independent Rust library for Functional Mock-up Units
 
 [<img alt="github" src="https://img.shields.io/github/stars/jondo2010/rust-fmi?style=for-the-badge&logo=github" height="20">](https://github.com/jondo2010/rust-fmi)
 [<img alt="crates.io" src="https://img.shields.io/crates/v/fmi.svg?style=for-the-badge&color=fc8d62&logo=rust" height="20">](https://crates.io/crates/fmi)
@@ -6,14 +6,16 @@
 [<img alt="build status" src="https://img.shields.io/github/actions/workflow/status/jondo2010/rust-fmi/ci.yml?branch=main&style=for-the-badge" height="20">](https://github.com/jondo2010/rust-fmi/actions?query=branch%3Amain)
 [<img alt="codecov" src="https://img.shields.io/codecov/c/github/jondo2010/rust-fmi?token=G99W0WOGWG&style=for-the-badge" height="20">](https://codecov.io/gh/jondo2010/rust-fmi)
 
-A Rust interface to FMUs (Functional Mockup Units) that follow the FMI Standard.
+> **The `fmi` crate is an unofficial, independently maintained Rust library.**
+> It has no affiliation with the Modelica Association or its FMI Project.
+> The crate name does not imply endorsement by either organization.
 
-See [http://www.fmi-standard.org](http://www.fmi-standard.org)
+The Modelica Association Project FMI maintains the Functional Mock-up Interface (FMI) standard.
+See the [official FMI website](https://fmi-standard.org/) for the specifications.
 
 ## Importing FMUs
 
-The `fmi` crate implements a Rust interface to FMUs (Functional Mockup Units) that follow the FMI
-Standard. This version of the library supports FMI 2.0 and 3.0.
+Use the `fmi` crate to load Functional Mock-up Units (FMUs) that follow FMI 2.0 or 3.0.
 
 ### Loading an FMI 2.0 FMU
 

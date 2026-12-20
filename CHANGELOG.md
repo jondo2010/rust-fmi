@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.9.0] - 2026-12-20
+
+### Security
+
+- Require zip 9.0.5 or later in the 9.x series to exclude versions affected by the archive advisories in #188.
+
+### Changed
+
+- `fmi::Error::Zip` now contains the zip 9 error type. Update direct zip dependencies to 9.x if you use this type.
+
+### Fixed
+
+- Include the trailing directory separator in FMI 3 resource paths (#183).
+
 ## [0.8.0] - 2026-07-28
 
 ### Added
@@ -216,6 +230,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - * Added .gitlab-ci.yml
 - * Initial Gitlab import
 
+[0.9.0]: https://github.com/jondo2010/rust-fmi/compare/v0.8.0..v0.9.0
 [0.8.0]: https://github.com/jondo2010/rust-fmi/compare/v0.7.0..v0.8.0
 [0.7.0]: https://github.com/jondo2010/rust-fmi/compare/v0.6.0..v0.7.0
 [0.6.0]: https://github.com/jondo2010/rust-fmi/compare/v0.5.0..v0.6.0
